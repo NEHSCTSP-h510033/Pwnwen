@@ -1,0 +1,106 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+
+const allPosts = await getCollection('blog');
+
+// Count the number of posts per tag
+const tagCounts = new Map<string, number>();
+for (const post of allPosts) {
+	for (const tag of post.data.tags ?? []) {
+		tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+	}
+}
+
+// Sort by post count descending, then alphabetically
+const sortedTags = [...tagCounts.entries()].sort(
+	(a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
+);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`Tags | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+		<style>
+			main {
+				width: 720px;
+				max-width: calc(100% - 2em);
+				margin: auto;
+				padding: 3em 1em;
+			}
+			.page-title {
+				margin-bottom: 0.4em;
+				font-size: 2em;
+			}
+			.subtitle {
+				color: rgb(var(--gray));
+				margin-bottom: 2em;
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-size: 0.9em;
+			}
+			.tag-list {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.75em;
+				list-style: none;
+				padding: 0;
+				margin: 0;
+			}
+			.tag-item a {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5em;
+				padding: 0.45em 0.9em;
+				border: 1px solid rgb(var(--gray-light));
+				border-radius: 6px;
+				text-decoration: none;
+				color: rgb(var(--black));
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+				font-size: 0.95em;
+				transition: border-color 0.2s ease, transform 0.15s ease;
+			}
+			.tag-item a:hover {
+				border-color: var(--accent);
+				color: var(--accent);
+				transform: translateY(-1px);
+			}
+			.tag-count {
+				font-size: 0.8em;
+				color: rgb(var(--gray));
+			}
+			.empty {
+				color: rgb(var(--gray));
+				font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1 class="page-title"># Tags</h1>
+			<p class="subtitle">
+				{sortedTags.length} {sortedTags.length === 1 ? 'tag' : 'tags'} total
+			</p>
+
+			{sortedTags.length > 0 ? (
+				<ul class="tag-list">
+					{sortedTags.map(([tag, count]) => (
+						<li class="tag-item">
+							<a href={`/tags/${encodeURIComponent(tag)}/`}>
+								<span>#{tag}</span>
+								<span class="tag-count">({count})</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			) : (
+				<p class="empty">No tags found yet. Add tags to your post frontmatter to get started.</p>
+			)}
+		</main>
+		<Footer />
+	</body>
+</html>

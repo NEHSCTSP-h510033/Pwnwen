@@ -139,3 +139,27 @@ hr {
 	/* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
 	white-space: nowrap;
 }
+.post-tags {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.5em;
+	list-style: none;
+	padding: 0;
+	margin: 0.75em 0 0;
+}
+.post-tags a {
+	display: inline-block;
+	padding: 0.2em 0.65em;
+	border: 1px solid rgb(var(--gray-light));
+	border-radius: 6px;
+	text-decoration: none;
+	color: rgb(var(--gray));
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-size: 0.8em;
+	transition: border-color 0.2s ease, color 0.2s ease;
+}
+.post-tags a:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
